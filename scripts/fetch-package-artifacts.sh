@@ -40,9 +40,24 @@ mkdir -p "$out"
 provenance="$out/sources.tsv"
 printf 'repositorio\tworkflow\tartefato\tartifact_id\trun_id\thead_sha\tdigest\tcriado_em\n' >"$provenance"
 
+reply=$(mktemp)
+trap 'rm -f "$reply"' EXIT
+
+# gh api com a resposta em $reply. São dezenas de chamadas por ISO, e um erro
+# 5xx passageiro do GitHub em uma delas não pode derrubar o build.
+api() {
+    local attempt
+    for attempt in 1 2 3 4; do
+        gh api "$@" >"$reply" && return
+        ((attempt < 4)) || return 1
+        echo "::warning::a API do GitHub falhou (tentativa $attempt de 4)" >&2
+        sleep $((attempt * 10))
+    done
+}
+
 fetch_one() {
     local repo=$1 workflow=$2 artifact=$3
-    local candidates id run_id head_sha digest created run zip dest entries
+    local candidates id run_id head_sha digest created run dest entries
 
     # Os artefatos com esse nome, do run mais novo para o mais antigo.
     # Ordenado pelo id do run, não do artefato: um run antigo executado de
@@ -51,38 +66,39 @@ fetch_one() {
     # do run é dado na criação e fica o mesmo num rerun.
     # Todas as páginas antes de ordenar: a ordenação de uma página só não
     # vê um run mais novo que caiu numa página seguinte.
-    candidates=$(gh api --paginate -X GET "repos/$repo/actions/artifacts" \
+    api --paginate -X GET "repos/$repo/actions/artifacts" \
         -f name="$artifact" -F per_page=100 --jq '.artifacts[]' \
-        | jq -rs --arg b "$branch" '
+        || die "$repo: falha ao listar artefatos"
+    candidates=$(jq -rs --arg b "$branch" '
             sort_by([.workflow_run.id, .id]) | reverse | .[]
             | select(.expired == false)
             | select(.workflow_run.head_branch == $b)
             | select(.workflow_run.head_repository_id == .workflow_run.repository_id)
             | [.id, .workflow_run.id, .workflow_run.head_sha, (.digest // ""), .created_at]
-            | @tsv') || die "$repo: falha ao listar artefatos"
+            | @tsv' "$reply") || die "$repo: lista de artefatos ilegível"
 
     while IFS=$'\t' read -r id run_id head_sha digest created; do
         [[ -n "$id" ]] || continue
-        run=$(gh api "repos/$repo/actions/runs/$run_id" \
-            | jq -r --arg b "$branch" --arg p ".github/workflows/$workflow" --arg r "$repo" '
+        api "repos/$repo/actions/runs/$run_id" \
+            || die "$repo: falha ao consultar o run $run_id"
+        run=$(jq -r --arg b "$branch" --arg p ".github/workflows/$workflow" --arg r "$repo" '
                 select(.event == "push" and .conclusion == "success"
                        and .head_branch == $b and .path == $p
                        and .repository.full_name == $r
                        and .head_repository.full_name == $r)
-                | .id') || die "$repo: falha ao consultar o run $run_id"
+                | .id' "$reply") || die "$repo: resposta ilegível para o run $run_id"
         [[ "$run" == "$run_id" ]] || continue
 
         echo "==> $repo $artifact: artefato $id do run $run_id ($head_sha, $created)"
         [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
             || die "$repo $artifact: artefato $id sem digest sha256 (upload-artifact < v4?)"
 
-        zip=$(mktemp --suffix=.zip)
-        gh api "repos/$repo/actions/artifacts/$id/zip" >"$zip" \
+        api "repos/$repo/actions/artifacts/$id/zip" \
             || die "$repo $artifact: falha no download (o token precisa de leitura de Actions; ver README)"
-        [[ "sha256:$(sha256sum "$zip" | cut -d' ' -f1)" == "$digest" ]] \
+        [[ "sha256:$(sha256sum "$reply" | cut -d' ' -f1)" == "$digest" ]] \
             || die "$repo $artifact: o sha256 do zip não confere com o digest da API"
 
-        entries=$(unzip -Z1 "$zip")
+        entries=$(unzip -Z1 "$reply")
         while read -r entry; do
             [[ "$entry" =~ ^[A-Za-z0-9@._+-]+$ ]] \
                 || die "$repo $artifact: entrada não permitida no zip: '$entry'"
@@ -91,8 +107,7 @@ fetch_one() {
         dest="$out/$artifact"
         [[ ! -e "$dest" ]] || die "artefato repetido em PACKAGE_SOURCES: $artifact"
         mkdir -p "$dest"
-        unzip -q "$zip" -d "$dest"
-        rm -f "$zip"
+        unzip -q "$reply" -d "$dest"
         printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$repo" "$workflow" "$artifact" \
             "$id" "$run_id" "$head_sha" "$digest" "$created" >>"$provenance"
         return 0
