@@ -33,7 +33,7 @@ dir=$1 iso=$2 tag=$3 target=$4
 [[ "$target" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ && "$target" != *..* ]] || die "branch inválido: $target"
 [[ -n "${GITHUB_REPOSITORY:-}" ]] || die "GITHUB_REPOSITORY não definido"
 versao=${VERSAO:-}
-[[ -z "$versao" || "$versao" =~ ^[A-Z][a-z]+\ [0-9]+$ ]] || die "VERSAO inválida (ex.: Beta 1): $versao"
+[[ -z "$versao" || "$versao" =~ ^(RC|[A-Z][a-z]+)\ [0-9]+$ ]] || die "VERSAO inválida (ex.: Beta 1): $versao"
 
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 cd "$dir"
