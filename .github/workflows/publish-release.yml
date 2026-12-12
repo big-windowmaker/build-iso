@@ -16,7 +16,7 @@ on:
         # Vazio: Alpha (pre-release com a data). Com nome ("Beta 1"): o nome
         # vai no título, nas notas, no README da organização e no arquivo
         # (big-windowmaker_BETA1_..., no lugar do ramo dos pacotes).
-        description: "Nome da versão (ex.: Beta 1); vazio para Alpha"
+        description: "Nome da versão (ex.: Beta 1, RC 1); vazio para Alpha"
         required: false
         default: ""
         type: string
@@ -88,7 +88,7 @@ jobs:
           [[ "$iso" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*\.iso$ ]] || { echo "::error::ISO não encontrada"; exit 1; }
           base=${iso%.iso}
           if [[ -n "$VERSAO" ]]; then
-            [[ "$VERSAO" =~ ^[A-Z][a-z]+\ [0-9]+$ ]] || { echo "::error::versão inválida (ex.: Beta 1): $VERSAO"; exit 1; }
+            [[ "$VERSAO" =~ ^(RC|[A-Z][a-z]+)\ [0-9]+$ ]] || { echo "::error::versão inválida (ex.: Beta 1): $VERSAO"; exit 1; }
             # big-windowmaker_TESTING_2026-11-27_k618 -> big-windowmaker_BETA1_2026-11-27_k618
             nome=${VERSAO^^}
             novo=$(sed -E "s/_(TESTING|STABLE)_/_${nome// /}_/" <<<"$base")

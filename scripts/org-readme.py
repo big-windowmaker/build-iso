@@ -194,10 +194,11 @@ def self_test() -> None:
         except Erro:
             continue
         raise AssertionError(f"aceitou uma release inconsistente: {sorted(tam)}")
-    # Versão com nome: da Alpha para a Beta 1 e da Beta 1 para a Beta 2.
+    # Versão com nome: da Alpha para a Beta 1, depois Beta 2 e RC 1.
     beta = novo
     for t, v, dia in (("big-windowmaker_BETA1_2026-12-05_k618-r73", "Beta 1", "05"),
-                      ("big-windowmaker_BETA2_2026-12-12_k618-r80", "Beta 2", "12")):
+                      ("big-windowmaker_BETA2_2026-12-12_k618-r80", "Beta 2", "12"),
+                      ("big-windowmaker_RC1_2026-12-13_k618-r90", "RC 1", "13")):
         i = t + ".iso"
         tam = {f"{i}.7z.001": 2097152000, f"{i}.7z.002": 1100000000, "SHA256SUMS": 900}
         sm = f"{soma}  {i}\n{'11' * 32}  {i}.7z.001\n{'22' * 32}  {i}.7z.002\n"
@@ -240,7 +241,7 @@ def main() -> int:
     tamanhos = {x["name"]: x["size"] for x in assets}
     sums = _gh("release", "download", a.tag, "-R", a.repo, "-p", "SHA256SUMS", "-O", "-")
     try:
-        if a.versao and not re.fullmatch(r"[A-Z][a-z]+ \d+", a.versao):
+        if a.versao and not re.fullmatch(r"(?:RC|[A-Z][a-z]+) \d+", a.versao):
             raise Erro(f"versão inválida (ex.: Beta 1): {a.versao}")
         novo = atualizar(a.readme.read_text(encoding="utf-8"), a.tag, a.repo, tamanhos, sums, a.versao)
     except Erro as e:
