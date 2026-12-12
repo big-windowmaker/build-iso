@@ -14,11 +14,13 @@ use atspi;
 use guest_shell qw(marker_format shell_quote);
 
 # Dockapps obrigatórios com AutoLaunch = YES no WMState padrão (big-wm,
-# data/GNUstep/Defaults/WMState). O relógio é o wmclock iniciado por
-# big-wm-clock. O volume (wmpulsemixer no Dock padrão desde 11/2026; o wmix
+# data/GNUstep/Defaults/WMState). O relógio é o Relógio e Calendário, que
+# o big-wm-dock-clock põe no lugar do wmclock; seu nome passa dos 15
+# caracteres que o pgrep -x compara, então ele é procurado pela linha de
+# comando. O volume (wmpulsemixer no Dock padrão desde 11/2026; o wmix
 # antes) é verificado separadamente porque só é exigido quando o convidado
 # expõe algum controle de áudio.
-our @DOCKAPPS = qw(wmclock wmsystemtray wmcpuload wmmemload wmnet);
+our @DOCKAPPS = qw(wmsystemtray wmcpuload wmmemload wmnet);
 
 # Lê uma linha "chave=valor;..." impressa pelo convidado. O marcador é
 # impresso com printf e escapes octais, então o eco do comando digitado não
@@ -67,6 +69,7 @@ sub assert_session {
       'bwm_out="$bwm_out;volume=$(bwm_yes bwm_vol)";',
       'bwm_out="$bwm_out;audio=$bwm_audio";',
       'bwm_missing=; for bwm_app in ' . $dockapps . '; do pgrep -u "$bwm_uid" -x "$bwm_app" >/dev/null || bwm_missing="$bwm_missing,$bwm_app"; done;',
+      'pgrep -u "$bwm_uid" -f "(^|/)big-wm-clock-calendar( |\$)" >/dev/null || bwm_missing="$bwm_missing,big-wm-clock-calendar";',
       'bwm_out="$bwm_out;missing=${bwm_missing#,}";',
       # Evidência para o relatório: processos gráficos do usuário.
       'ps -u "$bwm_uid" -o pid=,args= > /tmp/openqa-bigwm-processes.txt 2>&1';

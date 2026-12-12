@@ -301,9 +301,9 @@ enviado à VM pela serial):
 
 9. **EWMH**: `_NET_SUPPORTING_WM_CHECK` aponta para "Window Maker" (o WM
    gerencia o display `:0`).
-10. **Dock**: wmclock, wmsystemtray, wmpulsemixer (ou o wmix, se o usuário
-    o deixou no lugar), wmcpuload, wmmemload e wmnet rodando (AutoLaunch do
-    `WMState` padrão).
+10. **Dock**: Relógio e Calendário, wmsystemtray, wmpulsemixer (ou o wmix,
+    se o usuário o deixou no lugar), wmcpuload, wmmemload e wmnet rodando
+    (AutoLaunch do `WMState` padrão).
 11. **Menu raiz**: F12 abre o menu do Window Maker (a tela muda).
 12. **Terminal**: `xdg-terminal-exec` abre uma janela nova gerenciada pelo WM
     e ela **aparece na tela** (`terminal-visivel`: a captura de antes e a de
