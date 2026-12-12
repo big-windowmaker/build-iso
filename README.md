@@ -278,11 +278,12 @@ autocontido, rodado para
    nesta VM de teste.
 2. **Boot**: o debug shell responde na serial 1 → kernel, initramfs e systemd
    subiram pela entrada padrão.
-3. **wdm**: `display-manager.service` (o wdm) fica `active` e a sessão live
-   entra sozinha (`wdmAutoLogin`), sem a tela de login.
+3. **wdm** e **login-automatico**: `display-manager.service` (o wdm) fica
+   `active` (`wdm`) e a sessão live entra sozinha (`wdmAutoLogin`), sem a tela
+   de login (`login-automatico`).
 4. **Xorg**: há um processo `Xorg`.
 5. **Sessão live**: o logind tem a sessão do usuário `bigwindowmaker`. Se o
-   login automático falhar, o item 3 reprova e o teste entra pela tela do wdm
+   login automático falhar, `login-automatico` reprova e o teste entra pela tela do wdm
    (senha `big`) para conferir o resto.
 6. **Patch do livecd**: `/usr/bin/startbiglive` chama `startbigwm`. Sem o
    patch, reprova (ou vira aviso com `require_livecd_patch: false`).
