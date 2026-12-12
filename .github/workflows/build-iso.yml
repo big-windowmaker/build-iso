@@ -92,6 +92,7 @@ env:
   PACKAGE_SOURCES: |
     big-windowmaker/big-wm    ci.yml     big-wm-packages
     big-windowmaker/tabbed-dock ci.yml   tabbed-dock-packages
+    big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
     big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
     big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
     big-windowmaker/packages  build.yml  packages-big-wm-keyring
@@ -117,7 +118,7 @@ env:
     wmclock wmmemload wmsystemtray biglinux-livecd gtk-nocsd
     wmcube pclock wmwifi wmapmload minidock minicontrol mountapp
     qtstep-kvantum onestepback-gtk-theme retrothemes-firefox
-    big-wm-tabbed-dock big-wm-display-resolution big-wm-lockscreen big-wm-name grub-theme-big-wm plymouth-theme-big-wm wdm wmake-zones wmpulsemixer wmeyes
+    big-wm-tabbed-dock big-wm-clock-calendar big-wm-display-resolution big-wm-lockscreen big-wm-name grub-theme-big-wm plymouth-theme-big-wm wdm wmake-zones wmpulsemixer wmeyes
     wmcalc wmcalclock wmcliphist wmclockmon wmcpufreq wmfsm wmglobe wmgtemp wmmon wmpager wmsun wmtime wmtop wmtz wmweather
     big-keyboard thunar-git big-wm-keyring
   # Imagem usada só para rodar repo-add sem rede (manjarolinux/base, a mesma

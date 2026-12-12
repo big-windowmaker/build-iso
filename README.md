@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/big-windowmaker/build-iso/actions/workflows/build-iso.yml"><img src="https://github.com/big-windowmaker/build-iso/actions/workflows/build-iso.yml/badge.svg" alt="Build ISO"></a>
   <a href="https://github.com/big-windowmaker/build-iso/releases"><img src="https://img.shields.io/github/v/release/big-windowmaker/build-iso?include_prereleases&label=ISO" alt="Última ISO"></a>
-  <img src="https://img.shields.io/badge/fase-Beta%201-2d85c6" alt="Fase Beta 1">
+  <img src="https://img.shields.io/badge/fase-Beta-2d85c6" alt="Fase Beta">
   <img src="https://img.shields.io/badge/boot-BIOS%20%C2%B7%20UEFI-555" alt="BIOS e UEFI">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-blue" alt="Licença GPL-3.0">
 </p>
@@ -74,12 +74,10 @@ instalação pelo Calamares e login no sistema instalado pelo wdm.
    ou grave num pendrive (`sudo dd if=big-windowmaker_*.iso of=/dev/sdX bs=4M
    status=progress oflag=sync`, com **o dispositivo certo**: o conteúdo dele
    é apagado).
-4. Na tela de login (wdm), escolha o usuário **bigwindowmaker**, senha
-   **big** (F1 mostra a ajuda), e a sessão padrão *Big WindowMaker Live*: o
-   assistente pede idioma, teclado e tema e abre a área de trabalho. As ISOs
-   publicadas até 12/11/2026 são anteriores ao wdm na live: entram sozinhas
-   pelo LightDM, com o usuário `community` (senha `big`). O ícone
-   de instalação abre o Calamares. Problemas:
+4. A live entra direto, sem tela de login: o assistente pede idioma, teclado
+   e tema e abre a área de trabalho. O usuário é **bigwindowmaker** e a senha,
+   **big** (para o `sudo` e para entrar de novo, se você encerrar a sessão).
+   O ícone **Instalar o sistema** abre o Calamares. Problemas:
    [issues](https://github.com/big-windowmaker/build-iso/issues).
 
 Guia completo, com requisitos e problemas comuns, no
@@ -87,7 +85,7 @@ Guia completo, com requisitos e problemas comuns, no
 
 ## Capturas da ISO
 
-ISO de teste (Alpha), máquina virtual, 06/11/2026:
+Beta 1 em máquina virtual, 27/11/2026:
 
 | | |
 |---|---|
@@ -103,6 +101,7 @@ flowchart LR
   subgraph Fontes["Artefatos de CI (push em main)"]
     BW[big-wm] --> R
     TD[tabbed-dock] --> R
+    CC[big-wm-clock-calendar] --> R
     DR[big-wm-display-resolution] --> R
     BK[big-keyboard] --> R
     PK[packages: windowmaker, wlmaker,<br/>dockapps, wdm, temas, thunar-git, livecd...] --> R
@@ -166,8 +165,10 @@ no topo do workflow — uma fonte por linha, `<dono/repo> <workflow> <artefato>`
 ```text
 big-windowmaker/big-wm    ci.yml     big-wm-packages
 big-windowmaker/tabbed-dock ci.yml   tabbed-dock-packages
+big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
 big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
 big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
+big-windowmaker/packages  build.yml  packages-big-wm-keyring
 big-windowmaker/packages  build.yml  packages-windowmaker
 big-windowmaker/packages  build.yml  packages-wlmaker
 big-windowmaker/packages  build.yml  packages-big-dockapps
@@ -187,22 +188,24 @@ big-windowmaker/packages  build.yml  packages-libxfce4ui
 |---|---|---|
 | [big-wm](https://github.com/big-windowmaker/big-wm) | `ci.yml` | sessões X11 e Wayland, temas, nome do sistema, tela de bloqueio, temas do GRUB e do Plymouth |
 | [tabbed-dock](https://github.com/big-windowmaker/tabbed-dock) | `ci.yml` | o Dock com Abas e o controlador dele |
+| [big-wm-clock-calendar](https://github.com/big-windowmaker/big-wm-clock-calendar) | `ci.yml` | o Relógio e Calendário do Dock |
 | [big-wm-display-resolution](https://github.com/big-windowmaker/big-wm-display-resolution) | `ci.yml` | Configurações > Monitores |
 | [big-keyboard](https://github.com/big-windowmaker/big-keyboard) | `ci.yml` | o teclado virtual |
-| [packages](https://github.com/big-windowmaker/packages) | `build.yml` | Window Maker, wlmaker, dockapps, wdm, wmake-zones, wmpulsemixer, temas retrô, gtk-nocsd, Thunar (com o libxfce4ui 4.21) e o `biglinux-livecd` |
+| [packages](https://github.com/big-windowmaker/packages) | `build.yml` | Window Maker, wlmaker, dockapps, wdm, wmake-zones, wmpulsemixer, temas retrô, gtk-nocsd, Thunar (com o libxfce4ui 4.21), o chaveiro do `[big-wm]` e o `biglinux-livecd` |
 
 `big-windowmaker/packages` publica um artefato por diretório de pacote
 (`packages-<diretório>`). `EXPECTED_PACKAGES` lista o que precisa sair do
 repositório local e estar na ISO: big-wm-session, big-wm-wayland,
 big-wm-themes, big-wm-name, big-wm-lockscreen, grub-theme-big-wm,
-plymouth-theme-big-wm, big-wm-tabbed-dock, big-wm-display-resolution,
-big-keyboard, windowmaker, wlmaker, wmake-zones, wdm, thunar-git, os temas
-(qtstep-kvantum, onestepback-gtk-theme, retrothemes-firefox), gtk-nocsd,
-biglinux-livecd e os dockapps (com o wmpulsemixer, o volume padrão do
-Dock). O lint confere que cada um está nas listas do perfil e o build, que
-a ISO recebeu a versão do repositório local; faltar qualquer um é erro. O
-`libxfce4ui` fica de fora da lista de propósito: é só dependência do
-`thunar-git` (pede `>= 4.21.8`; o `[extra]` tem a 4.20).
+plymouth-theme-big-wm, big-wm-tabbed-dock, big-wm-clock-calendar,
+big-wm-display-resolution, big-keyboard, windowmaker, wlmaker, wmake-zones,
+wdm, thunar-git, os temas (qtstep-kvantum, onestepback-gtk-theme,
+retrothemes-firefox), gtk-nocsd, biglinux-livecd, big-wm-keyring e os
+dockapps (com o wmpulsemixer, o volume padrão do Dock). O lint confere que
+cada um está nas listas do perfil e o build, que a ISO recebeu a versão do
+repositório local; faltar qualquer um é erro. O `libxfce4ui` fica de fora da
+lista de propósito: é só dependência do `thunar-git` (pede `>= 4.21.8`; o
+`[extra]` tem a 4.20).
 
 Para cada fonte, `fetch-package-artifacts.sh` escolhe o artefato mais recente
 que: tem o nome exato e não expirou; vem de um run do workflow indicado; do
@@ -269,18 +272,19 @@ autocontido, rodado para
 
 1. O firmware dá boot pela ISO e o **GRUB da ISO** aparece; o script
    interrompe a contagem (tecla `Home`), abre a entrada padrão
-   (`1 - Start BigCommunity`) e insere no topo
+   (`1 - Start Big WindowMaker`) e insere no topo
    `set kopts="${kopts} console=tty0 console=ttyS0,115200 systemd.journald.forward_to_console=1 systemd.debug_shell=ttyS1"`.
    Nenhum outro parâmetro muda; a ISO não é alterada. O debug shell existe só
    nesta VM de teste.
 2. **Boot**: o debug shell responde na serial 1 → kernel, initramfs e systemd
    subiram pela entrada padrão.
-3. **wdm**: `display-manager.service` (o wdm) fica `active` e a tela de
-   login (`wdmLogin`) aparece.
+3. **wdm** e **login-automatico**: `display-manager.service` (o wdm) fica
+   `active` (`wdm`) e a sessão live entra sozinha (`wdmAutoLogin`), sem a tela
+   de login (`login-automatico`).
 4. **Xorg**: há um processo `Xorg`.
-5. **Sessão live**: o teste entra pela tela do wdm como o usuário faria
-   (Enter no usuário `bigwindowmaker` da lista, senha `big`, Enter) e o
-   logind tem a sessão dele.
+5. **Sessão live**: o logind tem a sessão do usuário `bigwindowmaker`. Se o
+   login automático falhar, `login-automatico` reprova e o teste entra pela tela do wdm
+   (senha `big`) para conferir o resto.
 6. **Patch do livecd**: `/usr/bin/startbiglive` chama `startbigwm`. Sem o
    patch, reprova (ou vira aviso com `require_livecd_patch: false`).
 7. **Window Maker**: depois de fechar o assistente live (simula o usuário
@@ -334,7 +338,7 @@ scripts/smoke-test.sh --iso big-windowmaker_*.iso --firmware uefi --out /tmp/smo
 
 `scripts/install-test.sh` instala a ISO pelo Calamares numa VM (particionamento
 automático, usuário com senha aleatória), reinicia pelo disco instalado, faz
-login pela tela do wdm (`wdmLogin`, como no live) e confere a sessão `big-wm`,
+login pela tela do wdm (`wdmLogin`) e confere a sessão `big-wm`,
 o Dock, a saúde do sistema, um `pacman -Syu` e a sessão Wayland
 (experimental: falha vira *softfail*). Usa
 o harness openQA da BigLinux (`biglinux/iso-profiles`, fixado por commit em
