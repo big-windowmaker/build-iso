@@ -11,23 +11,23 @@
 <p align="center">
   <a href="https://github.com/big-windowmaker/build-iso/actions/workflows/build-iso.yml"><img src="https://github.com/big-windowmaker/build-iso/actions/workflows/build-iso.yml/badge.svg" alt="Build ISO"></a>
   <a href="https://github.com/big-windowmaker/build-iso/releases"><img src="https://img.shields.io/github/v/release/big-windowmaker/build-iso?include_prereleases&label=ISO" alt="Última ISO"></a>
-  <img src="https://img.shields.io/badge/fase-Beta-2d85c6" alt="Fase Beta">
+  <img src="https://img.shields.io/badge/fase-RC%201-2d85c6" alt="Fase RC 1">
   <img src="https://img.shields.io/badge/boot-BIOS%20%C2%B7%20UEFI-555" alt="BIOS e UEFI">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-blue" alt="Licença GPL-3.0">
 </p>
 
 <p align="center">
-  <a href="#baixar-e-experimentar">Baixar</a> ·
-  <a href="#capturas-da-iso">Capturas</a> ·
-  <a href="#como-a-iso-é-feita">Como é feita</a> ·
-  <a href="#o-que-o-workflow-faz">Workflow</a> ·
+  <a href="#-baixar-e-experimentar">Baixar</a> ·
+  <a href="#-capturas-da-iso">Capturas</a> ·
+  <a href="#-como-a-iso-é-feita">Como é feita</a> ·
+  <a href="#-o-que-o-workflow-faz">Workflow</a> ·
   <a href="#fontes-dos-pacotes-uma-variável">Fontes</a> ·
-  <a href="#smoke-test-o-que-é-verificado">Testes</a> ·
-  <a href="#como-executar">Executar</a> ·
-  <a href="#baixar-a-iso-de-um-run">Artefatos</a> ·
-  <a href="#contribuir">Contribuir</a> ·
-  <a href="#créditos">Créditos</a> ·
-  <a href="#in-english">English</a>
+  <a href="#-smoke-test-o-que-é-verificado">Testes</a> ·
+  <a href="#-como-executar">Executar</a> ·
+  <a href="#-baixar-a-iso-de-um-run">Artefatos</a> ·
+  <a href="#-contribuir">Contribuir</a> ·
+  <a href="#-créditos">Créditos</a> ·
+  <a href="#-in-english">English</a>
 </p>
 
 Pipeline do GitHub Actions que gera a ISO live da edição **Big WindowMaker**
@@ -35,7 +35,7 @@ Pipeline do GitHub Actions que gera a ISO live da edição **Big WindowMaker**
 sem modificá-lo, e a testa de verdade: boot BIOS e UEFI até a sessão live,
 instalação pelo Calamares e login no sistema instalado pelo wdm.
 
-> **Beta.** A ISO é montada com um repositório local **não assinado**
+> **Release candidate (RC 1).** A ISO é montada com um repositório local **não assinado**
 > (`[bigwm-local]`, os artefatos de CI dos outros repositórios), que só existe
 > no build, e é publicada como *pre-release*. O sistema instalado atualiza os
 > pacotes do Big WindowMaker pelo repositório **assinado**
@@ -51,7 +51,7 @@ instalação pelo Calamares e login no sistema instalado pelo wdm.
 > se ele faltar (`require_livecd_patch: true`), até a mudança entrar no
 > `biglinux-livecd` da BigLinux.
 
-## Baixar e experimentar
+## 💿 Baixar e experimentar
 
 1. Na [última release](https://github.com/big-windowmaker/build-iso/releases)
    (pre-release: o atalho "latest" do GitHub não as mostra), baixe as **três
@@ -60,9 +60,9 @@ instalação pelo Calamares e login no sistema instalado pelo wdm.
 2. Confira, junte e confira de novo:
 
    ```sh
-   sha256sum -c SHA256SUMS --ignore-missing       # as três partes
-   7z x big-windowmaker_*.iso.7z.001              # pacote 7zip
-   sha256sum -c SHA256SUMS --ignore-missing       # agora também a .iso
+   grep '\.7z\.' SHA256SUMS | sha256sum -c   # as três partes; falha se faltar uma
+   7z x big-windowmaker_*.iso.7z.001         # junta a ISO (pacote 7zip)
+   grep '\.iso$' SHA256SUMS | sha256sum -c    # a .iso
    ```
 3. Experimente numa máquina virtual (4 GiB de RAM, 2 CPUs):
 
@@ -83,7 +83,7 @@ instalação pelo Calamares e login no sistema instalado pelo wdm.
 Guia completo, com requisitos e problemas comuns, no
 [perfil da organização](https://github.com/big-windowmaker).
 
-## Capturas da ISO
+## 📸 Capturas da ISO
 
 Beta 1 em máquina virtual, 27/11/2026:
 
@@ -94,7 +94,7 @@ Beta 1 em máquina virtual, 27/11/2026:
 | ![Calamares: particionamento](https://raw.githubusercontent.com/big-windowmaker/.github/main/profile/images/iso-calamares-particoes.png) | ![Sistema instalado na sessão Wayland](https://raw.githubusercontent.com/big-windowmaker/.github/main/profile/images/iso-instalado-wayland.png) |
 | Instalação pelo Calamares | Sistema instalado (Wayland) |
 
-## Como a ISO é feita
+## 🏭 Como a ISO é feita
 
 ```mermaid
 flowchart LR
@@ -116,7 +116,7 @@ flowchart LR
   I --> REL
 ```
 
-## O que o workflow faz
+## 🔄 O que o workflow faz
 
 `.github/workflows/build-iso.yml` — gatilhos: `workflow_dispatch` e agendamento
 diário (05:17 UTC, ISO *testing* com os valores padrão, sem publicar): o
@@ -216,7 +216,7 @@ podem ter `head_branch == main`). O zip baixado precisa ter o sha256 igual ao
 (repositório, run, commit, digest) vai para `bigwm-local.sources.tsv`, que
 acompanha a ISO.
 
-## Como o repositório local é injetado
+## 📦 Como o repositório local é injetado
 
 O `buildiso` (manjaro-tools) monta os chroots da ISO com
 `/usr/share/manjaro-tools/pacman-multilib.conf` (x86_64; `pacman-default.conf`
@@ -263,7 +263,7 @@ versões do repositório local. Os pacotes de `Packages-Live` (o
 `.pkgs`: para eles o script extrai o `livefs.sfs` da ISO (`xorriso`) e procura
 `var/lib/pacman/local/<nome>-<versão>` (`unsquashfs -l`).
 
-## Smoke test: o que é verificado
+## 🧪 Smoke test: o que é verificado
 
 Não instala nada (isso é o `install-test`, abaixo). É um teste curto e
 autocontido, rodado para
@@ -334,7 +334,7 @@ scripts/smoke-test.sh --iso big-windowmaker_*.iso --firmware uefi --out /tmp/smo
   --ovmf-code /usr/share/edk2/x64/OVMF_CODE.4m.fd --ovmf-vars /usr/share/edk2/x64/OVMF_VARS.4m.fd
 ```
 
-## Teste de instalação
+## 💽 Teste de instalação
 
 `scripts/install-test.sh` instala a ISO pelo Calamares numa VM (particionamento
 automático, usuário com senha aleatória), reinicia pelo disco instalado, faz
@@ -354,7 +354,7 @@ scripts/install-test.sh --iso big-windowmaker_*.iso --plan uefi --out /var/tmp/i
 Precisa de `docker`, `/dev/kvm`, `git`, `patch`, `ruby` e `python3`; sem root.
 O veredito fica em `<out>/artifacts/report/RESULTADO.md`.
 
-## Como executar
+## 🚀 Como executar
 
 Pela aba *Actions* → *Build ISO* → *Run workflow*, ou:
 
@@ -390,8 +390,8 @@ Para publicar uma ISO já aprovada sem gerar outra:
 ```bash
 gh workflow run publish-release.yml -R big-windowmaker/build-iso -f run_id=<id do run>
 # versão com nome: título, notas, README da organização e o arquivo
-# (big-windowmaker_BETA1_<data>_k618-rNN.iso) dizem "Beta 1"
-gh workflow run publish-release.yml -R big-windowmaker/build-iso -f run_id=<id do run> -f versao="Beta 1"
+# (big-windowmaker_RC1_<data>_k618-rNN.iso) dizem "RC 1"
+gh workflow run publish-release.yml -R big-windowmaker/build-iso -f run_id=<id do run> -f versao="RC 1"
 ```
 
 Depois de publicar, o mesmo workflow gera o trecho "Baixar a ISO" do README da
@@ -403,10 +403,10 @@ artefato `readme-org-<tag>`. Para aplicar num clone de `big-windowmaker/.github`
 ```bash
 python3 scripts/org-readme.py --tag big-windowmaker_TESTING_2026-11-24_k618-r62 ../.github/profile/README.md
 # versão com nome: o mesmo --versao da publicação
-python3 scripts/org-readme.py --tag big-windowmaker_BETA1_2026-11-27_k618-r72 --versao "Beta 1" ../.github/profile/README.md
+python3 scripts/org-readme.py --tag big-windowmaker_RC1_<data>_k618-rNN --versao "RC 1" ../.github/profile/README.md
 ```
 
-## Baixar a ISO de um run
+## 📥 Baixar a ISO de um run
 
 Cada run guarda a ISO candidata (`iso-<run_id>`: `.iso`, `.iso.sha256`,
 `.iso.pkgs`, `.build-info` e `bigwm-local.sources.tsv`) e o repositório local
@@ -420,7 +420,7 @@ gh run download <run_id> -R big-windowmaker/build-iso -n smoke-uefi-<run_id> -D 
 cd iso && sha256sum -c ./*.iso.sha256
 ```
 
-## Configuração necessária do repositório
+## 🔧 Configuração necessária do repositório
 
 - **Environment `iso-release`** (*Settings → Environments*): revisor
   obrigatório e *Deployment branches* restrito a `main`. O job `release` só
@@ -435,7 +435,7 @@ cd iso && sha256sum -c ./*.iso.sha256
 - Proteção do branch `main` e `CODEOWNERS` (regra 8 do relatório 04).
 - Dependabot (`.github/dependabot.yml`) mantém os SHAs das actions.
 
-## Fase 1 e fase 2
+## 🧭 Fase 1 e fase 2
 
 Conforme o relatório 04 (seções 4 e 7) e a ADR-0001 (D5):
 
@@ -460,7 +460,7 @@ Com pacotes em repositório assinado, o job `local-repo`, a injeção e o
 repositórios e keyrings extras (`EXTRA_REPOS`/`EXTRA_KEYRINGS`) e a um terceiro
 produto, em vez da injeção feita aqui.
 
-## Limites e riscos conhecidos
+## 🚧 Limites e riscos conhecidos
 
 - **Artefatos entre repositórios.** O `GITHUB_TOKEN` é um token de instalação
   restrito a este repositório. Para repositórios públicos, listar artefatos e
@@ -504,7 +504,7 @@ produto, em vez da injeção feita aqui.
   o cache dos espelhos (timeout de 300 min), no disco `/mnt` do runner
   hospedado.
 
-## Atualizar fixações
+## 📌 Atualizar fixações
 
 ```bash
 # Motor da BigLinux
@@ -514,7 +514,7 @@ tag=$(gh api repos/actions/checkout/releases/latest --jq .tag_name)
 gh api repos/actions/checkout/git/ref/tags/$tag --jq '.object'
 ```
 
-## Contribuir
+## 🤝 Contribuir
 
 - Problemas da ISO (boot, sessão live, instalação): [issues](https://github.com/big-windowmaker/build-iso/issues),
   com o firmware (BIOS ou UEFI), a máquina (física ou VM) e, se houver, o
@@ -524,7 +524,7 @@ gh api repos/actions/checkout/git/ref/tags/$tag --jq '.object'
 - Pacotes e perfil ficam em [packages](https://github.com/big-windowmaker/packages)
   e [iso-profiles](https://github.com/big-windowmaker/iso-profiles).
 
-## Créditos
+## 🙏 Créditos
 
 ### Mantenedores do Big WindowMaker
 
@@ -547,18 +547,18 @@ usado sem modificação; o perfil vem da
 - **Tales A. Mendonça** — pelas contribuições ao desenvolvimento e
   fortalecimento da [BigCommunity](https://communitybig.org).
 
-## Licença
+## 📜 Licença
 
 GPL-3.0 (mesma licença do motor `biglinux/iso-profiles`, do qual os scripts
 derivam); ver `LICENSE`.
 
-## In English
+## 🌎 In English
 
 **build-iso** builds the Big WindowMaker test ISO with the unmodified
 BigLinux ISO engine and the `bigcommunity/wmaker` profile, from a local,
 unsigned repository assembled from the CI artifacts of the other
 repositories, then boots it in QEMU (BIOS and UEFI), installs it with
-Calamares and logs in. ISOs are published as pre-releases (Alpha builds, or a named version such as Beta 1).
+Calamares and logs in. ISOs are published as pre-releases (Alpha builds, or a named version such as RC 1).
 Download the three `.iso.7z` parts and `SHA256SUMS` from
 [Releases](https://github.com/big-windowmaker/build-iso/releases), check them,
 join them with `7z x …iso.7z.001` and try the ISO in a VM. Maintainers: Rafael Ruscher and
