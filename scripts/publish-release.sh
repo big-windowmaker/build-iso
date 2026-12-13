@@ -84,7 +84,7 @@ cat SHA256SUMS
     echo
     echo "Desenvolvimento: Rafael Ruscher <rruscher@gmail.com> e Barnabé Di Kartola <barnabedikartola@gmail.com>."
     echo
-    echo "Para juntar e conferir: \`7z x $iso.7z.001\` e depois \`sha256sum -c SHA256SUMS --ignore-missing\`."
+    echo "Para conferir e juntar: \`grep '\\.7z\\.' SHA256SUMS | sha256sum -c\`, \`7z x $iso.7z.001\` e \`grep '\\.iso\$' SHA256SUMS | sha256sum -c\`."
     echo
     echo '```'
     cat "$iso.build-info"
