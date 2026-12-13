@@ -85,7 +85,7 @@ Guia completo, com requisitos e problemas comuns, no
 
 ## 📸 Capturas da ISO
 
-Beta 1 em máquina virtual, 27/11/2026:
+RC 1 em máquina virtual (QEMU/KVM, UEFI), 13/12/2026:
 
 | | |
 |---|---|
