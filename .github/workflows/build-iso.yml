@@ -405,7 +405,7 @@ jobs:
         run: |
           set -euo pipefail
           section() { # nome, servidor
-            printf '\n[%s]\nServer = https://%s/$repo/$arch\n' "$1" "$2"
+            printf "\n[%s]\nServer = https://%s/\$repo/\$arch\n" "$1" "$2"
           }
           conf=$(mktemp)
           dbpath=$(mktemp -d)

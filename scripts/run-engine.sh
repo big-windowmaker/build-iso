@@ -180,7 +180,7 @@ bigwm_edition_pacman_conf() {
     done
     [[ -z "$ignore" ]] || assert_present '^[[:space:]]*IgnorePkg[[:space:]]*=' "$own"
     if [[ -n "$bigwm" ]]; then
-        [[ "$(grep -v '^\[options\]' "$own" | grep -m1 -E '^\[[^]]+\]')" == "[big-wm]" ]] \
+        [[ "$(grep -m1 -E '^\[[^]]+\]' < <(grep -v '^\[options\]' "$own"))" == "[big-wm]" ]] \
             || die "big-windowmaker: o [big-wm] não ficou como o primeiro repositório em $own"
     fi
 }
