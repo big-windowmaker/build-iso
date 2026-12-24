@@ -95,6 +95,7 @@ env:
     big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
     big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
     big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
+    big-windowmaker/big-recovery ci.yml  big-recovery-packages
     big-windowmaker/packages  build.yml  packages-big-wm-keyring
     big-windowmaker/packages  build.yml  packages-windowmaker
     big-windowmaker/packages  build.yml  packages-wlmaker
@@ -111,6 +112,8 @@ env:
     # dependência do thunar-git (>= 4.21.8; o extra tem a 4.20), por isso
     # fora de EXPECTED_PACKAGES, que o lint confere nas listas do perfil
     big-windowmaker/packages  build.yml  packages-libxfce4ui
+    # dependência do big-recovery, também fora de EXPECTED_PACKAGES
+    big-windowmaker/packages  build.yml  packages-labwc
   # Pacotes que precisam sair do repositório local e estar na ISO.
   EXPECTED_PACKAGES: >-
     big-wm-session big-wm-wayland big-wm-themes big-wm-welcome big-wm-zoom windowmaker wlmaker
@@ -120,7 +123,7 @@ env:
     qtstep-kvantum onestepback-gtk-theme retrothemes-firefox
     big-wm-tabbed-dock big-wm-clock-calendar big-wm-display-resolution big-wm-lockscreen big-wm-name grub-theme-big-wm plymouth-theme-big-wm wdm wmake-zones wmpulsemixer wmeyes
     wmcalc wmcalclock wmcliphist wmclockmon wmcpufreq wmfsm wmglobe wmgtemp wmmon wmpager wmsun wmtime wmtop wmtz wmweather
-    big-keyboard thunar-git big-wm-keyring
+    big-keyboard thunar-git big-wm-keyring big-recovery
   # Imagem usada só para rodar repo-add sem rede (manjarolinux/base, a mesma
   # de big-windowmaker/packages). O Dependabot não atualiza digests usados
   # em `run:`; atualizar à mão.
@@ -402,7 +405,7 @@ jobs:
         run: |
           set -euo pipefail
           section() { # nome, servidor
-            printf '\n[%s]\nServer = https://%s/$repo/$arch\n' "$1" "$2"
+            printf "\n[%s]\nServer = https://%s/\$repo/\$arch\n" "$1" "$2"
           }
           conf=$(mktemp)
           dbpath=$(mktemp -d)
