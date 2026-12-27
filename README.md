@@ -173,6 +173,7 @@ big-windowmaker/big-wm-dockapp-center ci.yml dockapp-center-packages
 big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
 big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
 big-windowmaker/big-recovery ci.yml  big-recovery-packages
+big-windowmaker/big-wm-fileviewer ci.yml fileviewer-packages
 big-windowmaker/packages  build.yml  packages-big-wm-keyring
 big-windowmaker/packages  build.yml  packages-windowmaker
 big-windowmaker/packages  build.yml  packages-wlmaker
