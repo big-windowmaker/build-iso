@@ -96,6 +96,7 @@ env:
     big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
     big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
     big-windowmaker/big-recovery ci.yml  big-recovery-packages
+    big-windowmaker/big-wm-fileviewer ci.yml fileviewer-packages
     big-windowmaker/packages  build.yml  packages-big-wm-keyring
     big-windowmaker/packages  build.yml  packages-windowmaker
     big-windowmaker/packages  build.yml  packages-wlmaker
@@ -108,9 +109,9 @@ env:
     big-windowmaker/packages  build.yml  packages-wdm
     big-windowmaker/packages  build.yml  packages-wmake-zones
     big-windowmaker/packages  build.yml  packages-wmpulsemixer
-    big-windowmaker/packages  build.yml  packages-thunar-git
-    # dependência do thunar-git (>= 4.21.8; o extra tem a 4.20), por isso
-    # fora de EXPECTED_PACKAGES, que o lint confere nas listas do perfil
+    # dependências do big-wm-fileviewer (>= 4.21.8; o extra tem a 4.20), por
+    # isso fora de EXPECTED_PACKAGES, que o lint confere nas listas do perfil
+    big-windowmaker/packages  build.yml  packages-libthunarx
     big-windowmaker/packages  build.yml  packages-libxfce4ui
     # dependência do big-recovery, também fora de EXPECTED_PACKAGES
     big-windowmaker/packages  build.yml  packages-labwc
@@ -123,7 +124,7 @@ env:
     qtstep-kvantum onestepback-gtk-theme retrothemes-firefox
     big-wm-tabbed-dock big-wm-clock-calendar big-wm-display-resolution big-wm-lockscreen big-wm-name grub-theme-big-wm plymouth-theme-big-wm wdm wmake-zones wmpulsemixer wmeyes
     wmcalc wmcalclock wmcliphist wmclockmon wmcpufreq wmfsm wmglobe wmgtemp wmmon wmpager wmsun wmtime wmtop wmtz wmweather
-    big-keyboard thunar-git big-wm-keyring big-recovery
+    big-keyboard big-wm-fileviewer big-wm-keyring big-recovery
   # Imagem usada só para rodar repo-add sem rede (manjarolinux/base, a mesma
   # de big-windowmaker/packages). O Dependabot não atualiza digests usados
   # em `run:`; atualizar à mão.

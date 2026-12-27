@@ -105,7 +105,8 @@ flowchart LR
     DR[big-wm-display-resolution] --> R
     BK[big-keyboard] --> R
     BR[big-recovery] --> R
-    PK[packages: windowmaker, wlmaker,<br/>dockapps, wdm, temas, thunar-git, livecd...] --> R
+    FV[big-wm-fileviewer] --> R
+    PK[packages: windowmaker, wlmaker,<br/>dockapps, wdm, temas, libthunarx, livecd...] --> R
   end
   R[(repositório local<br/>bigwm-local)] --> V[resolve<br/>simulação pacman]
   P[iso-profiles<br/>bigcommunity/wmaker] --> V
@@ -182,7 +183,7 @@ big-windowmaker/packages  build.yml  packages-retrothemes-firefox
 big-windowmaker/packages  build.yml  packages-wdm
 big-windowmaker/packages  build.yml  packages-wmake-zones
 big-windowmaker/packages  build.yml  packages-wmpulsemixer
-big-windowmaker/packages  build.yml  packages-thunar-git
+big-windowmaker/packages  build.yml  packages-libthunarx
 big-windowmaker/packages  build.yml  packages-libxfce4ui
 big-windowmaker/packages  build.yml  packages-labwc
 ```
@@ -195,7 +196,8 @@ big-windowmaker/packages  build.yml  packages-labwc
 | [big-wm-display-resolution](https://github.com/big-windowmaker/big-wm-display-resolution) | `ci.yml` | Configurações > Monitores |
 | [big-keyboard](https://github.com/big-windowmaker/big-keyboard) | `ci.yml` | o teclado virtual |
 | [big-recovery](https://github.com/big-windowmaker/big-recovery) | `ci.yml` | a sessão "Recuperação do sistema" da tela de login |
-| [packages](https://github.com/big-windowmaker/packages) | `build.yml` | Window Maker, wlmaker, dockapps, wdm, wmake-zones, wmpulsemixer, temas retrô, gtk-nocsd, Thunar (com o libxfce4ui 4.21), o labwc da recuperação, o chaveiro do `[big-wm]` e o `biglinux-livecd` |
+| [big-wm-fileviewer](https://github.com/big-windowmaker/big-wm-fileviewer) | `ci.yml` | o gerenciador de arquivos |
+| [packages](https://github.com/big-windowmaker/packages) | `build.yml` | Window Maker, wlmaker, dockapps, wdm, wmake-zones, wmpulsemixer, temas retrô, gtk-nocsd, a libthunarx e o libxfce4ui 4.21 do gerenciador de arquivos, o labwc da recuperação, o chaveiro do `[big-wm]` e o `biglinux-livecd` |
 
 `big-windowmaker/packages` publica um artefato por diretório de pacote
 (`packages-<diretório>`). `EXPECTED_PACKAGES` lista o que precisa sair do
@@ -203,13 +205,14 @@ repositório local e estar na ISO: big-wm-session, big-wm-wayland,
 big-wm-themes, big-wm-name, big-wm-lockscreen, grub-theme-big-wm,
 plymouth-theme-big-wm, big-wm-tabbed-dock, big-wm-clock-calendar,
 big-wm-display-resolution, big-keyboard, big-recovery, windowmaker, wlmaker,
-wmake-zones, wdm, thunar-git, os temas (qtstep-kvantum, onestepback-gtk-theme,
+wmake-zones, wdm, big-wm-fileviewer, os temas (qtstep-kvantum, onestepback-gtk-theme,
 retrothemes-firefox), gtk-nocsd, biglinux-livecd, big-wm-keyring e os
 dockapps (com o wmpulsemixer, o volume padrão do Dock). O lint confere que
 cada um está nas listas do perfil e o build, que a ISO recebeu a versão do
-repositório local; faltar qualquer um é erro. O `libxfce4ui` e o `labwc`
-ficam de fora da lista de propósito: são só dependências do `thunar-git` (pede
-`>= 4.21.8`; o `[extra]` tem a 4.20) e do `big-recovery`.
+repositório local; faltar qualquer um é erro. O `libthunarx`, o
+`libxfce4ui` e o `labwc` ficam de fora da lista de propósito: são só
+dependências do `big-wm-fileviewer` (pede `>= 4.21.8`; o `[extra]` tem a 4.20)
+e do `big-recovery`.
 
 Para cada fonte, `fetch-package-artifacts.sh` escolhe o artefato mais recente
 que: tem o nome exato e não expirou; vem de um run do workflow indicado; do
