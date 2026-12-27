@@ -102,6 +102,7 @@ flowchart LR
     BW[big-wm] --> R
     TD[tabbed-dock] --> R
     CC[big-wm-clock-calendar] --> R
+    DC[big-wm-dockapp-center] --> R
     DR[big-wm-display-resolution] --> R
     BK[big-keyboard] --> R
     BR[big-recovery] --> R
@@ -168,6 +169,7 @@ no topo do workflow — uma fonte por linha, `<dono/repo> <workflow> <artefato>`
 big-windowmaker/big-wm    ci.yml     big-wm-packages
 big-windowmaker/tabbed-dock ci.yml   tabbed-dock-packages
 big-windowmaker/big-wm-clock-calendar ci.yml clock-calendar-packages
+big-windowmaker/big-wm-dockapp-center ci.yml dockapp-center-packages
 big-windowmaker/big-wm-display-resolution ci.yml display-resolution-packages
 big-windowmaker/big-keyboard ci.yml  big-keyboard-packages
 big-windowmaker/big-recovery ci.yml  big-recovery-packages
@@ -193,6 +195,7 @@ big-windowmaker/packages  build.yml  packages-labwc
 | [big-wm](https://github.com/big-windowmaker/big-wm) | `ci.yml` | sessões X11 e Wayland, temas, nome do sistema, tela de bloqueio, temas do GRUB e do Plymouth |
 | [tabbed-dock](https://github.com/big-windowmaker/tabbed-dock) | `ci.yml` | o Dock com Abas e o controlador dele |
 | [big-wm-clock-calendar](https://github.com/big-windowmaker/big-wm-clock-calendar) | `ci.yml` | o Relógio e Calendário do Dock |
+| [big-wm-dockapp-center](https://github.com/big-windowmaker/big-wm-dockapp-center) | `ci.yml` | a Central de DockApps e o catálogo dela |
 | [big-wm-display-resolution](https://github.com/big-windowmaker/big-wm-display-resolution) | `ci.yml` | Configurações > Monitores |
 | [big-keyboard](https://github.com/big-windowmaker/big-keyboard) | `ci.yml` | o teclado virtual |
 | [big-recovery](https://github.com/big-windowmaker/big-recovery) | `ci.yml` | a sessão "Recuperação do sistema" da tela de login |
@@ -204,6 +207,7 @@ big-windowmaker/packages  build.yml  packages-labwc
 repositório local e estar na ISO: big-wm-session, big-wm-wayland,
 big-wm-themes, big-wm-name, big-wm-lockscreen, grub-theme-big-wm,
 plymouth-theme-big-wm, big-wm-tabbed-dock, big-wm-clock-calendar,
+big-wm-dockapp-center, big-wm-dockapp-catalog,
 big-wm-display-resolution, big-keyboard, big-recovery, windowmaker, wlmaker,
 wmake-zones, wdm, big-wm-fileviewer, os temas (qtstep-kvantum, onestepback-gtk-theme,
 retrothemes-firefox), gtk-nocsd, biglinux-livecd, big-wm-keyring e os
