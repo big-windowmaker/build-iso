@@ -109,8 +109,10 @@ sub run {
     die "usuário inválido: $user" unless $user =~ /\A[a-z_][a-z0-9_-]{0,31}\z/;
 
     if (get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm') {
-        # Sessão lembrada do usuário no wdm (o formato que o wdm grava).
-        as_root('mkdir -p /var/lib/wdm/sessions && '
+        # Sessão lembrada do usuário no wdm (o formato que o wdm grava). Com o
+        # wdm parado: ele desfaz a escolha quando uma sessão de menos de 10 s
+        # termina, e o reboot termina a que o passo anterior abriu.
+        as_root('systemctl stop wdm && mkdir -p /var/lib/wdm/sessions && '
               . "printf \"wayland/big-wm-wayland\\n\" >/var/lib/wdm/sessions/$user");
     }
     else {

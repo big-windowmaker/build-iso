@@ -57,8 +57,8 @@ a ISO de verdade numa VM e iniciam o sistema instalado:
     `wayland-N`, o `Xwayland` e `Type=wayland` no logind, com captura de tela e
     `ulogs/bigwm-wayland-*.txt` (wdm, LightDM, `~/.xsession-errors`, journal). Se
     falhar, tenta de novo só para diagnóstico (layout de teclado `(unset)` trocado
-    por `us`; depois `WLR_RENDERER=pixman`), dizendo o que mudou. A
-    sessão é experimental: a falha dela (não a do login automático) vira
+    por `us`; depois `WLR_RENDERER=pixman`), dizendo o que mudou. No
+    `uefi` uma falha reprova (`BIGWM_WAYLAND_REQUIRED=1`); no `bios` vira
     *softfail*, ou reprova com
     `--setting BIGWM_WAYLAND_REQUIRED=1`.
 

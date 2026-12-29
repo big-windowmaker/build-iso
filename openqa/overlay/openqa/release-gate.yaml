@@ -51,6 +51,8 @@ machines:
     BIGLINUX_DESKTOP_SHELL: wmaker
     # "Entrar automaticamente" marcada: o boot abre a sessão sem senha.
     BIGWM_AUTOLOGIN: '1'
+    # O login automático tem de abrir a sessão escolhida, também no Wayland.
+    BIGWM_WAYLAND_REQUIRED: '1'
 
 plans:
   # Só a sessão live (assistente + Window Maker): primeiro passo numa ISO nova.
