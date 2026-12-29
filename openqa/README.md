@@ -92,7 +92,7 @@ Nada da BigLinux é copiado para este repositório. `scripts/install-test.sh`:
    acesso ao GHCR, o script usa `OPENQA_IMAGE_SOURCE`, com o mesmo digest) com
    `/dev/kvm`, e gera o relatório (`report/RESULTADO.md`, em português).
 
-### Patches (mudanças mínimas, todas com padrão igual ao comportamento da BigLinux)
+### Patches (mudanças mínimas)
 
 | Patch | Arquivo(s) | Por quê |
 |---|---|---|
@@ -103,8 +103,8 @@ Nada da BigLinux é copiado para este repositório. `scripts/install-test.sh`:
 | `0005-run-plan-setting` | `openqa/production/run-plan.sh` | `--setting KEY=VALUE` para ajustes locais (por exemplo `STORAGE_KEEP_FREE_RATIO=0` num `/tmp` pequeno). |
 | `0006-probe-waits-for-network` | `openqa/lib/atspi.pm` | O console serial entra antes de a rede da sessão live subir; o primeiro download da sonda tenta de novo em vez de reprovar a ISO. |
 
-Os patches são candidatos a contribuição para a BigLinux: não mudam nada
-quando as variáveis não são definidas.
+Os patches são candidatos a contribuição para a BigLinux. Os cinco primeiros
+não mudam nada quando as variáveis não são definidas; o `0006` vale sempre.
 
 ### Overlay (arquivos nossos)
 
@@ -160,11 +160,8 @@ apagado no fim (`--keep-disk` para mantê-lo).
   nomes acessíveis (inglês e português). Um texto renomeado no Calamares ou no
   assistente quebra o teste até a lista do `calamares.pm`/`live_desktop.pm`
   ser atualizada (patch aqui ou contribuição na BigLinux).
-- **Capturas velhas.** Enquanto o teste fica no console serial, o os-autoinst
-  para de ler a tela, e a captura seguinte pode ser a de minutos antes
-  (`considering VNC stalled` no `autoinst-log.txt`). Uma tela preta ou parada
-  numa captura só vale se a leitura direta do VNC da VM (porta 5990 do
-  contêiner) mostrar o mesmo.
+- **Capturas velhas.** Uma captura feita logo depois de um passo no console
+  serial pode ser a tela de minutos antes.
 - **Fora do escopo:** fala do Orca, auditoria de todos os `.desktop`, Wayland
   (`big-wm-wayland`), particionamento manual, criptografia.
 
