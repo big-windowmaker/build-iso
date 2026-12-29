@@ -24,7 +24,9 @@ a ISO de verdade numa VM e iniciam o sistema instalado:
    serial com a conta criada;
 6. **wdm**: `wdm` e `wdmLogin` rodando (`BIGLINUX_DISPLAY_MANAGER=wdm` e
    `BIGLINUX_GREETER=wdmLogin` em `release-gate.yaml`); Enter no usuário da
-   lista, senha digitada, sessão gráfica X11 ativa do usuário com `wmaker`;
+   lista, senha errada recusada, senha certa e sessão gráfica X11 ativa do
+   usuário com `wmaker`. No plano `uefi`, com **Entrar automaticamente**
+   marcado no instalador, a sessão abre sem nenhuma tecla;
 7. **sessão instalada** (`bigwm_installed_session`): a sessão padrão é a
    `big-wm` (`startbigwm`, não o `wmaker.desktop` genérico), Dock completo,
    raiz Btrfs com os subvolumes `@` e `@home`,
@@ -45,10 +47,12 @@ a ISO de verdade numa VM e iniciam o sistema instalado:
     um pacote de teste (`xorg-xeyes`), `pacman -Qkk` dos pacotes do Big
     WindowMaker (aceita só os `.desktop` que o `render-menu-options.sh` da
     BigLinux altera no primeiro boot) e reinício até `graphical.target` sem
-    unidades com falha; saída em `ulogs/bigwm-update.txt`;
+    unidades com falha (no `uefi`, até a sessão aberta sozinha); saída em
+    `ulogs/bigwm-update.txt`;
 12. **sessão Wayland** (`bigwm_wayland_session`, no sistema já atualizado):
     grava `wayland/big-wm-wayland` como a sessão lembrada do usuário no wdm
-    (`/var/lib/wdm/sessions/<usuário>`), reinicia e entra pelo teclado (com
+    (`/var/lib/wdm/sessions/<usuário>`), reinicia e entra pelo teclado ou, no
+    `uefi`, sozinho (com
     o LightDM, usaria um drop-in de login automático só de teste); confere `wlmaker` do usuário no backend DRM da VM, o socket
     `wayland-N`, o `Xwayland` e `Type=wayland` no logind, com captura de tela e
     `ulogs/bigwm-wayland-*.txt` (wdm, LightDM, `~/.xsession-errors`, journal). Se

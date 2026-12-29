@@ -14,6 +14,7 @@
 use Mojo::Base 'basetest';
 use testapi;
 use atspi;
+use biglinux;
 use bigwm;
 use installed_system;
 
@@ -35,8 +36,10 @@ sub run {
     if ($wdm) {
         bigwm->assert_no_session;
         bigwm->type_wdm_password('senha-errada');
-        wait_still_screen(stilltime => 3, timeout => 30);
+        # O PAM demora uns 3 s para recusar, e a tela não muda enquanto isso.
+        wait_still_screen(stilltime => 8, timeout => 40);
         save_screenshot;
+        installed_system->assert_greeter;
         bigwm->assert_no_session;
         # O nome continua escolhido depois da recusa: só a senha de novo.
     }
@@ -49,6 +52,9 @@ sub run {
 sub post_fail_hook {
     eval { select_console 'sut'; save_screenshot; };
     eval {
+        select_console 'user-virtio-terminal';
+        biglinux->become_root;
+        select_console 'sut';
         atspi->run_command('{ loginctl list-sessions --no-legend; ls -l /etc/wdm /run/wdm; '
               . 'cat /etc/wdm/autologin; sudo -n journalctl -b -u wdm --no-pager; } '
               . '> /tmp/openqa-login-failure.txt 2>&1; true', 60);
