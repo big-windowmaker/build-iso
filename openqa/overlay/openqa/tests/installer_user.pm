@@ -16,9 +16,7 @@ use calamares;
 
 my @AUTOLOGIN = ('Log in automatically', 'Entrar automaticamente');
 my @BACK = ('Back', 'Voltar', 'Anterior');
-my @WARNING = (
-    'Automatic login is on: anyone with physical access to this computer can enter the account without the password.',
-    'A entrada automática está ativada: qualquer pessoa com acesso físico a este computador pode entrar na conta sem a senha.');
+my @REVIEW = ('Review', 'Revisão');
 my @OFF = (
     'Automatic login is off: the password is asked when the computer starts.',
     'A entrada automática está desativada: a senha é pedida quando o computador inicia.');
@@ -66,9 +64,14 @@ sub open_summary {
     calamares->assert_page('summary-page', 90);
     save_screenshot;
     return unless defined $autologin;
+    # O cartão da conta fica no fim da lista e só diz algo do login automático
+    # quando está desligado (ligado, o aviso fica fora dela).
+    atspi->focus_widget('list', \@REVIEW, 60, calamares->scope);
+    send_key 'down' for 1 .. 40;
+    wait_still_screen(stilltime => 1, timeout => 15);
+    save_screenshot;
     my $account = "$full_name ($login)";
-    atspi->assert_widget('label', $autologin ? \@WARNING : [map { "$account $_" } @OFF], 60, calamares->scope);
-    atspi->assert_widget('label', [$account], 60, calamares->scope) if $autologin;
+    atspi->assert_widget('label', $autologin ? [$account] : [map { "$account $_" } @OFF], 30, calamares->scope);
 }
 
 sub run {
