@@ -121,7 +121,8 @@ sub assert_launches {
 sub assert_btrfs_root {
     my $status = atspi->run_command('findmnt -nro FSTYPE,FSROOT / | grep -qx "btrfs /@" '
           . '&& findmnt -nro FSTYPE,FSROOT /home | grep -qx "btrfs /@home"', 30);
-    die 'a raiz instalada não é Btrfs com os subvolumes @ e @home' unless $status == 0;
+    die 'a raiz instalada não é Btrfs com os subvolumes @ e @home'
+      unless defined $status && $status == 0;
 }
 
 1;
