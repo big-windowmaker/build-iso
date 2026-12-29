@@ -108,6 +108,7 @@ quando as variáveis não são definidas.
 | `overlay/openqa/release-gate.yaml` | Substitui o `release-gate.yaml`: planos `live`, `bios` e `uefi`, disco de 30 GiB e as configurações da edição acima. |
 | `overlay/openqa/lib/bigwm.pm` | Verificações da sessão Window Maker e dos dockapps obrigatórios; o dockapp de volume (`wmpulsemixer`, ou o `wmix`) só é exigido quando o mixer de áudio do convidado expõe controles. |
 | `overlay/openqa/tests/bigwm_live_session.pm`, `bigwm_installed_session.pm` | Módulos da sessão live e da instalada. |
+| `overlay/openqa/tests/installer_user.pm`, `installed_login.pm` | Substituem os módulos de mesmo nome: a caixa **Entrar automaticamente** do instalador e o primeiro login. `BIGWM_AUTOLOGIN=1` (plano `uefi`) a marca e exige que a sessão abra sozinha, no X11 e depois no Wayland; `0` (plano `bios`) a marca e desmarca, e exige a tela do wdm, que recusa uma senha errada. |
 | `overlay/openqa/tests/bigwm_metrics.pm`, `bigwm_update.pm`, `bigwm_wayland_session.pm` | Métricas, atualização do sistema instalado e sessão Wayland. |
 | `scripts/vm-metrics.sh` (copiado para `data/`) | Coleta de métricas, a mesma do smoke test. |
 

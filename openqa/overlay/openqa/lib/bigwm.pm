@@ -97,6 +97,41 @@ sub assert_session {
     return $result;
 }
 
+# Na tela do wdm: Enter leva da lista de usuários ao campo de senha. O wdm só
+# aceita teclas depois de desenhado, por isso espera a tela mudar em vez de um
+# tempo fixo (com 2 s, no UEFI a senha era digitada antes de o campo existir).
+sub type_wdm_password {
+    my ($class, $password) = @_;
+    wait_still_screen(stilltime => 2, timeout => 30);
+    die 'wdm: o Enter na lista de usuários não abriu o campo de senha'
+      unless wait_screen_change(sub { send_key 'ret' }, 20);
+    wait_still_screen(stilltime => 1, timeout => 15);
+    save_screenshot;
+    type_password($password);
+    send_key 'ret';
+}
+
+# Serviço PAM da sessão gráfica do usuário do console serial, pelo logind.
+sub assert_login_service {
+    my ($class, $expected) = @_;
+    my $result = _probe('__BWM_LOGIN__', join(' ',
+          'bwm_s=$(loginctl show-user "$(id -un)" -p Display --value);',
+          'bwm_out=$(loginctl show-session "$bwm_s" -p Service -p Type -p State -p Seat | tr "\\n" ";")'), 60);
+    record_info 'Sessão gráfica', join("\n", map { "$_=$result->{$_}" } sort keys %$result);
+    die "a sessão gráfica veio do serviço PAM '" . ($result->{Service} // '') . "', esperado '$expected'"
+      unless ($result->{Service} // '') eq $expected;
+    die 'a sessão gráfica não está ativa no seat0'
+      unless ($result->{State} // '') eq 'active' && ($result->{Seat} // '') eq 'seat0';
+    return $result;
+}
+
+# Nenhuma sessão gráfica do usuário (a tela de login é que está à mostra).
+sub assert_no_session {
+    my ($class) = @_;
+    my $status = atspi->run_command('! pgrep -u "$(id -u)" -x "wmaker|wlmaker" >/dev/null', 30);
+    die 'há uma sessão gráfica aberta sem a senha' unless defined $status && $status == 0;
+}
+
 # Abre um programa na sessão gráfica (pelo supervisor do harness, com o
 # ambiente do systemd --user) e exige uma janela acessível do próprio processo.
 # Fecha depois com o cleanup do harness: aqui só interessa provar que a

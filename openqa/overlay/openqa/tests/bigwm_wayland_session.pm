@@ -6,7 +6,7 @@
 # Só para o teste, a sessão big-wm-wayland é escolhida e o sistema reinicia:
 # com o wdm (tela de login do sistema instalado), gravando-a como a sessão
 # lembrada do usuário (/var/lib/wdm/sessions/<usuário>) e entrando pelo
-# teclado; com o LightDM, por um drop-in de login automático. Confere que o
+# teclado ou pelo login automático; com o LightDM, por um drop-in de login automático. Confere que o
 # wlmaker roda como o usuário, que o socket WAYLAND_DISPLAY existe, que o
 # Xwayland subiu e que o logind vê uma sessão Wayland; guarda captura de tela,
 # log do LightDM, ~/.xsession-errors e o journal.
@@ -21,6 +21,7 @@ use Mojo::Base 'basetest';
 use testapi;
 use atspi;
 use biglinux;
+use bigwm;
 use installed_system;
 
 sub test_flags {
@@ -46,14 +47,11 @@ sub reboot_and_login {
     reset_consoles;
     select_console 'user-virtio-terminal';
     select_console 'sut';
-    # wdm: sem login automático; entra pelo teclado (Enter aceita o usuário
-    # lembrado, a sessão lembrada é a big-wm-wayland).
-    if (get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm') {
+    # wdm: a sessão lembrada é a big-wm-wayland, com a senha ou com o login
+    # automático escolhido no instalador (BIGWM_AUTOLOGIN=1).
+    if (get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm' && !get_var('BIGWM_AUTOLOGIN', 0)) {
         installed_system->assert_greeter;
-        send_key 'ret';
-        sleep 2;
-        type_password(installed_system->test_password);
-        send_key 'ret';
+        bigwm->type_wdm_password(installed_system->test_password);
     }
 }
 
@@ -127,6 +125,8 @@ sub run {
     my $default = probe('padrao');
     if (ok_session($default)) {
         record_info 'Wayland', 'big-wm-wayland subiu com o renderizador padrão';
+        bigwm->assert_login_service(get_var('BIGWM_AUTOLOGIN', 0) ? 'wdm-autologin' : 'wdm')
+          if get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm';
         return;
     }
 
