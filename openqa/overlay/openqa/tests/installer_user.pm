@@ -2,11 +2,12 @@
 #
 # Big WindowMaker: substitui o installer_user.pm da BigLinux no harness.
 # Mesmo teste (apagar disco -> conta -> resumo), com a caixa "Entrar
-# automaticamente", que começa desmarcada:
+# automaticamente", que começa desmarcada: marca, vai ao resumo, volta (a
+# escolha tem de continuar) e troca o nome da conta. Depois:
 #
-#   BIGWM_AUTOLOGIN=1  marca a caixa;
-#   BIGWM_AUTOLOGIN=0  marca, vai ao resumo, volta (a escolha tem de
-#                      continuar), troca o nome da conta e desmarca.
+#   BIGWM_AUTOLOGIN=1  deixa a caixa marcada: a sessão que abre sozinha tem de
+#                      ser a da conta com o nome novo;
+#   BIGWM_AUTOLOGIN=0  desmarca.
 use Mojo::Base 'basetest';
 use utf8;
 use testapi;
@@ -15,6 +16,12 @@ use calamares;
 
 my @AUTOLOGIN = ('Log in automatically', 'Entrar automaticamente');
 my @BACK = ('Back', 'Voltar', 'Anterior');
+my @WARNING = (
+    'Automatic login is on: anyone with physical access to this computer can enter the account without the password.',
+    'A entrada automática está ativada: qualquer pessoa com acesso físico a este computador pode entrar na conta sem a senha.');
+my @OFF = (
+    'Automatic login is off: the password is asked when the computer starts.',
+    'A entrada automática está desativada: a senha é pedida quando o computador inicia.');
 
 sub test_flags {
     return {fatal => 1};
@@ -51,12 +58,17 @@ sub fill_account {
 }
 
 sub open_summary {
+    my ($full_name, $login, $autologin) = @_;
     my $ready = atspi->wait_widget($calamares::BUTTON_ROLES, \@calamares::NEXT, 60, calamares->scope);
     die 'o Calamares não aceitou os dados da conta'
       unless ref $ready eq 'HASH' && $ready->{status} eq 'passed';
     calamares->click_action(\@calamares::NEXT);
     calamares->assert_page('summary-page', 90);
     save_screenshot;
+    return unless defined $autologin;
+    my $account = "$full_name ($login)";
+    atspi->assert_widget('label', $autologin ? \@WARNING : [map { "$account $_" } @OFF], 60, calamares->scope);
+    atspi->assert_widget('label', [$account], 60, calamares->scope) if $autologin;
 }
 
 sub run {
@@ -72,26 +84,26 @@ sub run {
     my $autologin = get_var('BIGWM_AUTOLOGIN');
     if (defined $autologin) {
         die '"Entrar automaticamente" começou marcada' if autologin_checked();
-        if (!$autologin) {
-            fill_account('Conta Provisoria', 'provisoria');
-            set_autologin(1);
-            save_screenshot;
-            open_summary();
-            calamares->click_action(\@BACK);
-            calamares->assert_page('users-page', 90);
-            die 'a escolha do login automático se perdeu ao voltar do resumo'
-              unless autologin_checked();
-            wait_still_screen(stilltime => 2, timeout => 20);
-        }
+        my @provisional = ('Conta Provisoria', 'provisoria');
+        fill_account(@provisional);
+        set_autologin(1);
+        save_screenshot;
+        open_summary(@provisional, 1);
+        calamares->click_action(\@BACK);
+        calamares->assert_page('users-page', 90);
+        die 'a escolha do login automático se perdeu ao voltar do resumo'
+          unless autologin_checked();
+        wait_still_screen(stilltime => 2, timeout => 20);
     }
 
     # Desmarcar vem depois de trocar a conta: a partir da senha a caixa fica a
     # poucos Tab. Desde os botões, o AT-SPI mostra o mesmo widget genérico para
     # vários campos seguidos, e o harness toma isso por um ciclo de foco.
-    fill_account('BigLinux openQA', calamares->test_user);
+    my @account = ('BigLinux openQA', calamares->test_user);
+    fill_account(@account);
     set_autologin($autologin ? 1 : 0) if defined $autologin;
     save_screenshot;
-    open_summary();
+    open_summary(@account, $autologin);
 }
 
 sub post_fail_hook {

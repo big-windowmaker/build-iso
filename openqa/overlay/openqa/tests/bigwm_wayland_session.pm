@@ -6,8 +6,9 @@
 # Só para o teste, a sessão big-wm-wayland é escolhida e o sistema reinicia:
 # com o wdm (tela de login do sistema instalado), gravando-a como a sessão
 # lembrada do usuário (/var/lib/wdm/sessions/<usuário>) e entrando pelo
-# teclado ou pelo login automático; com o LightDM, por um drop-in de login automático. Confere que o
-# wlmaker roda como o usuário, que o socket WAYLAND_DISPLAY existe, que o
+# teclado ou pelo login automático, que tem de acontecer mesmo com a sessão
+# experimental; com o LightDM, por um drop-in de login automático. Confere que
+# o wlmaker roda como o usuário, que o socket WAYLAND_DISPLAY existe, que o
 # Xwayland subiu e que o logind vê uma sessão Wayland; guarda captura de tela,
 # log do LightDM, ~/.xsession-errors e o journal.
 #
@@ -123,6 +124,8 @@ sub run {
     }
     reboot_and_login;
     my $default = probe('padrao');
+    as_root("journalctl -b -u wdm -o cat | grep -qF \"(wdm-autologin:session): session opened for user $user(\"")
+      if get_var('BIGWM_AUTOLOGIN', 0);
     if (ok_session($default)) {
         record_info 'Wayland', 'big-wm-wayland subiu com o renderizador padrão';
         bigwm->assert_login_service(get_var('BIGWM_AUTOLOGIN', 0) ? 'wdm-autologin' : 'wdm')
