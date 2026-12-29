@@ -101,6 +101,7 @@ Nada da BigLinux é copiado para este repositório. `scripts/install-test.sh`:
 | `0003-x11-session` | `data/desktop_session.py`, `openqa/lib/atspi.pm` | O harness exige sessão Wayland; com `BIGLINUX_SESSION_TYPE=x11` exige uma sessão X11 (`DISPLAY` local, socket `/tmp/.X11-unix/X<n>`) e recusa Wayland. |
 | `0004-installed-display-manager` | `openqa/lib/installed_system.pm` | `sddm`, `sddm-greeter`, `plasmashell` e `Type=wayland` viram `BIGLINUX_DISPLAY_MANAGER`, `BIGLINUX_GREETER`, `BIGLINUX_DESKTOP_SHELL` e `BIGLINUX_SESSION_TYPE` (aqui: `wdm`, `wdmLogin`, `wmaker`, `x11`). |
 | `0005-run-plan-setting` | `openqa/production/run-plan.sh` | `--setting KEY=VALUE` para ajustes locais (por exemplo `STORAGE_KEEP_FREE_RATIO=0` num `/tmp` pequeno). |
+| `0006-probe-waits-for-network` | `openqa/lib/atspi.pm` | O console serial entra antes de a rede da sessão live subir; o primeiro download da sonda tenta de novo em vez de reprovar a ISO. |
 
 Os patches são candidatos a contribuição para a BigLinux: não mudam nada
 quando as variáveis não são definidas.
@@ -159,6 +160,11 @@ apagado no fim (`--keep-disk` para mantê-lo).
   nomes acessíveis (inglês e português). Um texto renomeado no Calamares ou no
   assistente quebra o teste até a lista do `calamares.pm`/`live_desktop.pm`
   ser atualizada (patch aqui ou contribuição na BigLinux).
+- **Capturas velhas.** Enquanto o teste fica no console serial, o os-autoinst
+  para de ler a tela, e a captura seguinte pode ser a de minutos antes
+  (`considering VNC stalled` no `autoinst-log.txt`). Uma tela preta ou parada
+  numa captura só vale se a leitura direta do VNC da VM (porta 5990 do
+  contêiner) mostrar o mesmo.
 - **Fora do escopo:** fala do Orca, auditoria de todos os `.desktop`, Wayland
   (`big-wm-wayland`), particionamento manual, criptografia.
 

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ruscher <rruscher@gmail.com>
+Date: Tue, 29 Dec 2026 18:50:00 -0300
+Subject: [PATCH] openqa: a sonda espera a rede da sessão live
+
+---
+ openqa/lib/atspi.pm | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/openqa/lib/atspi.pm b/openqa/lib/atspi.pm
+index aa435c8..4acde25 100644
+--- a/openqa/lib/atspi.pm
++++ b/openqa/lib/atspi.pm
+@@ -85,8 +85,9 @@ sub install {
+     my $orca_probe_url = data_url('orca_probe.py');
+ 
+     select_console 'user-virtio-terminal';
++    # The serial console logs in before the network of the live system is up.
+     my $command = join ' ',
+-      'curl --fail --silent --show-error', shell_quote($probe_url), '--output', shell_quote($probe_path), '&&',
++      'curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors', shell_quote($probe_url), '--output', shell_quote($probe_path), '&&',
+       'curl --fail --silent --show-error', shell_quote($supervisor_url), '--output', shell_quote($supervisor_path), '&&',
+       'curl --fail --silent --show-error', shell_quote($user_launcher_url), '--output', shell_quote($user_launcher_path), '&&',
+       'curl --fail --silent --show-error', shell_quote($launcher_url), '--output', shell_quote($desktop_launcher_path), '&&',
