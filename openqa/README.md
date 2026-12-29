@@ -27,6 +27,7 @@ a ISO de verdade numa VM e iniciam o sistema instalado:
    lista, senha digitada, sessão gráfica X11 ativa do usuário com `wmaker`;
 7. **sessão instalada** (`bigwm_installed_session`): a sessão padrão é a
    `big-wm` (`startbigwm`, não o `wmaker.desktop` genérico), Dock completo,
+   raiz Btrfs com os subvolumes `@` e `@home`,
    terminal abre janela; a configuração do LightDM (instalado, mas
    desabilitado) vai para os logs;
 8. **métricas** (`bigwm_metrics`, informativo): saída literal de

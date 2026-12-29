@@ -116,4 +116,13 @@ sub assert_launches {
     return $opened;
 }
 
+# A instalação automática promete Btrfs com subvolumes; um nome que o Calamares
+# não reconhece vira ext4 sem erro nenhum na tela.
+sub assert_btrfs_root {
+    my $status = atspi->run_command('findmnt -nro FSTYPE,FSROOT / | grep -qx "btrfs /@" '
+          . '&& findmnt -nro FSTYPE,FSROOT /home | grep -qx "btrfs /@home"', 30);
+    die 'a raiz instalada não é Btrfs com os subvolumes @ e @home'
+      unless defined $status && $status == 0;
+}
+
 1;

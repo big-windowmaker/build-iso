@@ -2,7 +2,7 @@
 #
 # Big WindowMaker: no sistema instalado, o login pelo LightDM abre a sessão
 # padrão big-wm (startbigwm, não o wmaker.desktop genérico) com o Dock
-# completo, e um terminal abre janela.
+# completo, a raiz é Btrfs e um terminal abre janela.
 use Mojo::Base 'basetest';
 use testapi;
 use atspi;
@@ -14,6 +14,7 @@ sub test_flags {
 
 sub run {
     bigwm->assert_session('instalado');
+    bigwm->assert_btrfs_root;
     bigwm->assert_launches('Terminal (instalado)', 'xdg-terminal-exec', 90);
 
     # Evidência: configuração do LightDM que o Calamares deixou.
