@@ -24,7 +24,9 @@ a ISO de verdade numa VM e iniciam o sistema instalado:
    serial com a conta criada;
 6. **wdm**: `wdm` e `wdmLogin` rodando (`BIGLINUX_DISPLAY_MANAGER=wdm` e
    `BIGLINUX_GREETER=wdmLogin` em `release-gate.yaml`); Enter no usuário da
-   lista, senha digitada, sessão gráfica X11 ativa do usuário com `wmaker`;
+   lista, senha errada recusada, senha certa e sessão gráfica X11 ativa do
+   usuário com `wmaker`. No plano `uefi`, com **Entrar automaticamente**
+   marcado no instalador, a sessão abre sem nenhuma tecla;
 7. **sessão instalada** (`bigwm_installed_session`): a sessão padrão é a
    `big-wm` (`startbigwm`, não o `wmaker.desktop` genérico), Dock completo,
    raiz Btrfs com os subvolumes `@` e `@home`,
@@ -45,16 +47,19 @@ a ISO de verdade numa VM e iniciam o sistema instalado:
     um pacote de teste (`xorg-xeyes`), `pacman -Qkk` dos pacotes do Big
     WindowMaker (aceita só os `.desktop` que o `render-menu-options.sh` da
     BigLinux altera no primeiro boot) e reinício até `graphical.target` sem
-    unidades com falha; saída em `ulogs/bigwm-update.txt`;
+    unidades com falha (no `uefi`, até a sessão aberta sozinha); saída em
+    `ulogs/bigwm-update.txt`;
 12. **sessão Wayland** (`bigwm_wayland_session`, no sistema já atualizado):
     grava `wayland/big-wm-wayland` como a sessão lembrada do usuário no wdm
-    (`/var/lib/wdm/sessions/<usuário>`), reinicia e entra pelo teclado (com
-    o LightDM, usaria um drop-in de login automático só de teste); confere `wlmaker` do usuário no backend DRM da VM, o socket
+    (`/var/lib/wdm/sessions/<usuário>`), reinicia e entra pelo teclado ou, no
+    `uefi`, sozinho (com o LightDM, usaria um drop-in de login automático só de
+    teste); confere `wlmaker` do usuário no backend DRM da VM, o socket
     `wayland-N`, o `Xwayland` e `Type=wayland` no logind, com captura de tela e
     `ulogs/bigwm-wayland-*.txt` (wdm, LightDM, `~/.xsession-errors`, journal). Se
     falhar, tenta de novo só para diagnóstico (layout de teclado `(unset)` trocado
-    por `us`; depois `WLR_RENDERER=pixman`), dizendo o que mudou. A
-    sessão é experimental: a falha vira *softfail*, ou reprova com
+    por `us`; depois `WLR_RENDERER=pixman`), dizendo o que mudou. No
+    `uefi` uma falha reprova (`BIGWM_WAYLAND_REQUIRED=1`); no `bios` vira
+    *softfail*, ou reprova com
     `--setting BIGWM_WAYLAND_REQUIRED=1`.
 
 Cada passo lê a árvore de acessibilidade (AT-SPI) e o console serial; não há
@@ -87,7 +92,7 @@ Nada da BigLinux é copiado para este repositório. `scripts/install-test.sh`:
    acesso ao GHCR, o script usa `OPENQA_IMAGE_SOURCE`, com o mesmo digest) com
    `/dev/kvm`, e gera o relatório (`report/RESULTADO.md`, em português).
 
-### Patches (mudanças mínimas, todas com padrão igual ao comportamento da BigLinux)
+### Patches (mudanças mínimas)
 
 | Patch | Arquivo(s) | Por quê |
 |---|---|---|
@@ -96,9 +101,10 @@ Nada da BigLinux é copiado para este repositório. `scripts/install-test.sh`:
 | `0003-x11-session` | `data/desktop_session.py`, `openqa/lib/atspi.pm` | O harness exige sessão Wayland; com `BIGLINUX_SESSION_TYPE=x11` exige uma sessão X11 (`DISPLAY` local, socket `/tmp/.X11-unix/X<n>`) e recusa Wayland. |
 | `0004-installed-display-manager` | `openqa/lib/installed_system.pm` | `sddm`, `sddm-greeter`, `plasmashell` e `Type=wayland` viram `BIGLINUX_DISPLAY_MANAGER`, `BIGLINUX_GREETER`, `BIGLINUX_DESKTOP_SHELL` e `BIGLINUX_SESSION_TYPE` (aqui: `wdm`, `wdmLogin`, `wmaker`, `x11`). |
 | `0005-run-plan-setting` | `openqa/production/run-plan.sh` | `--setting KEY=VALUE` para ajustes locais (por exemplo `STORAGE_KEEP_FREE_RATIO=0` num `/tmp` pequeno). |
+| `0006-probe-waits-for-network` | `openqa/lib/atspi.pm` | O console serial entra antes de a rede da sessão live subir; o primeiro download da sonda tenta de novo em vez de reprovar a ISO. |
 
-Os patches são candidatos a contribuição para a BigLinux: não mudam nada
-quando as variáveis não são definidas.
+Os patches são candidatos a contribuição para a BigLinux. Os cinco primeiros
+não mudam nada quando as variáveis não são definidas; o `0006` vale sempre.
 
 ### Overlay (arquivos nossos)
 
@@ -108,6 +114,7 @@ quando as variáveis não são definidas.
 | `overlay/openqa/release-gate.yaml` | Substitui o `release-gate.yaml`: planos `live`, `bios` e `uefi`, disco de 30 GiB e as configurações da edição acima. |
 | `overlay/openqa/lib/bigwm.pm` | Verificações da sessão Window Maker e dos dockapps obrigatórios; o dockapp de volume (`wmpulsemixer`, ou o `wmix`) só é exigido quando o mixer de áudio do convidado expõe controles. |
 | `overlay/openqa/tests/bigwm_live_session.pm`, `bigwm_installed_session.pm` | Módulos da sessão live e da instalada. |
+| `overlay/openqa/tests/installer_user.pm`, `installed_login.pm` | Substituem os módulos de mesmo nome: a caixa **Entrar automaticamente** do instalador, o que o resumo diz dela e o primeiro login. Os dois planos a marcam, voltam do resumo e trocam o nome da conta. `BIGWM_AUTOLOGIN=1` (plano `uefi`) a deixa marcada e exige o login automático nessa conta, no X11 e depois no Wayland; `0` (plano `bios`) a desmarca e exige a tela do wdm, que recusa uma senha errada. |
 | `overlay/openqa/tests/bigwm_metrics.pm`, `bigwm_update.pm`, `bigwm_wayland_session.pm` | Métricas, atualização do sistema instalado e sessão Wayland. |
 | `scripts/vm-metrics.sh` (copiado para `data/`) | Coleta de métricas, a mesma do smoke test. |
 
@@ -153,6 +160,8 @@ apagado no fim (`--keep-disk` para mantê-lo).
   nomes acessíveis (inglês e português). Um texto renomeado no Calamares ou no
   assistente quebra o teste até a lista do `calamares.pm`/`live_desktop.pm`
   ser atualizada (patch aqui ou contribuição na BigLinux).
+- **Capturas velhas.** Uma captura feita logo depois de um passo no console
+  serial pode ser a tela de minutos antes.
 - **Fora do escopo:** fala do Orca, auditoria de todos os `.desktop`, Wayland
   (`big-wm-wayland`), particionamento manual, criptografia.
 

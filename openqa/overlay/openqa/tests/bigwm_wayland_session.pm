@@ -6,8 +6,9 @@
 # Só para o teste, a sessão big-wm-wayland é escolhida e o sistema reinicia:
 # com o wdm (tela de login do sistema instalado), gravando-a como a sessão
 # lembrada do usuário (/var/lib/wdm/sessions/<usuário>) e entrando pelo
-# teclado; com o LightDM, por um drop-in de login automático. Confere que o
-# wlmaker roda como o usuário, que o socket WAYLAND_DISPLAY existe, que o
+# teclado ou pelo login automático, que tem de acontecer mesmo com a sessão
+# experimental; com o LightDM, por um drop-in de login automático. Confere que
+# o wlmaker roda como o usuário, que o socket WAYLAND_DISPLAY existe, que o
 # Xwayland subiu e que o logind vê uma sessão Wayland; guarda captura de tela,
 # log do LightDM, ~/.xsession-errors e o journal.
 #
@@ -21,6 +22,7 @@ use Mojo::Base 'basetest';
 use testapi;
 use atspi;
 use biglinux;
+use bigwm;
 use installed_system;
 
 sub test_flags {
@@ -46,14 +48,11 @@ sub reboot_and_login {
     reset_consoles;
     select_console 'user-virtio-terminal';
     select_console 'sut';
-    # wdm: sem login automático; entra pelo teclado (Enter aceita o usuário
-    # lembrado, a sessão lembrada é a big-wm-wayland).
-    if (get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm') {
+    # wdm: a sessão lembrada é a big-wm-wayland, com a senha ou com o login
+    # automático escolhido no instalador (BIGWM_AUTOLOGIN=1).
+    if (get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm' && !get_var('BIGWM_AUTOLOGIN', 0)) {
         installed_system->assert_greeter;
-        send_key 'ret';
-        sleep 2;
-        type_password(installed_system->test_password);
-        send_key 'ret';
+        bigwm->type_wdm_password(installed_system->test_password);
     }
 }
 
@@ -110,8 +109,10 @@ sub run {
     die "usuário inválido: $user" unless $user =~ /\A[a-z_][a-z0-9_-]{0,31}\z/;
 
     if (get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm') {
-        # Sessão lembrada do usuário no wdm (o formato que o wdm grava).
-        as_root('mkdir -p /var/lib/wdm/sessions && '
+        # Sessão lembrada do usuário no wdm (o formato que o wdm grava). Com o
+        # wdm parado: ele desfaz a escolha quando uma sessão de menos de 10 s
+        # termina, e o reboot termina a que o passo anterior abriu.
+        as_root('systemctl stop wdm && mkdir -p /var/lib/wdm/sessions && '
               . "printf \"wayland/big-wm-wayland\\n\" >/var/lib/wdm/sessions/$user");
     }
     else {
@@ -125,8 +126,12 @@ sub run {
     }
     reboot_and_login;
     my $default = probe('padrao');
+    as_root("journalctl -b -u wdm -o cat | grep -qF \"(wdm-autologin:session): session opened for user $user(\"")
+      if get_var('BIGWM_AUTOLOGIN', 0);
     if (ok_session($default)) {
         record_info 'Wayland', 'big-wm-wayland subiu com o renderizador padrão';
+        bigwm->assert_login_service(get_var('BIGWM_AUTOLOGIN', 0) ? 'wdm-autologin' : 'wdm')
+          if get_var('BIGLINUX_DISPLAY_MANAGER', '') eq 'wdm';
         return;
     }
 

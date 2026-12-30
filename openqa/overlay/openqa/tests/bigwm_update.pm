@@ -14,6 +14,8 @@ use Mojo::Base 'basetest';
 use testapi;
 use atspi;
 use biglinux;
+use bigwm;
+use installed_system;
 
 sub test_flags {
     return {fatal => 0};
@@ -81,6 +83,10 @@ sub run {
     die 'depois da atualização o sistema não chegou ao graphical.target sem unidades com falha'
       unless defined $boot && $boot == 0;
     record_info 'Reinício', 'graphical.target ativo e nenhuma unidade com falha depois da atualização';
+    if (get_var('BIGWM_AUTOLOGIN', 0)) {
+        installed_system->assert_desktop;
+        bigwm->assert_login_service('wdm-autologin');
+    }
 }
 
 sub post_fail_hook {
