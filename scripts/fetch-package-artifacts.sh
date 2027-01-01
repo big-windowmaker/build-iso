@@ -2,8 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # fetch-package-artifacts.sh - baixa, de outros repositórios, o artefato de
-# pacotes mais recente produzido por um run BEM-SUCEDIDO de push no branch
-# principal, confere o digest e extrai os arquivos.
+# pacotes mais recente produzido por um run BEM-SUCEDIDO no branch principal
+# (push, schedule ou workflow_dispatch), confere o digest e extrai os arquivos.
+# Schedule/dispatch entram porque artefato expira (retenção do GitHub): um
+# pacote parado há mais de 30 dias só volta a ter artefato válido com um
+# rebuild agendado/manual na main, que tem a mesma confiança de um push
+# (mesmo código revisado, mesmo branch; PR de fork continua excluído).
 #
 # Uso: fetch-package-artifacts.sh <diretório-de-saída>
 #
@@ -16,7 +20,8 @@
 # Regras de seleção (por fonte), para nunca pegar pacotes não revisados:
 #   - artefato com o nome exato, não expirado;
 #   - run do workflow indicado (path .github/workflows/<arquivo>);
-#   - evento "push" no SOURCE_BRANCH, conclusão "success";
+#   - evento "push", "schedule" ou "workflow_dispatch" no SOURCE_BRANCH,
+#     conclusão "success";
 #   - head_repository == repository (exclui PRs vindos de forks, que também
 #     podem ter head_branch "main").
 # Depois do download: sha256 do zip == digest informado pela API, e o zip só
@@ -82,7 +87,9 @@ fetch_one() {
         api "repos/$repo/actions/runs/$run_id" \
             || die "$repo: falha ao consultar o run $run_id"
         run=$(jq -r --arg b "$branch" --arg p ".github/workflows/$workflow" --arg r "$repo" '
-                select(.event == "push" and .conclusion == "success"
+                select((.event == "push" or .event == "schedule"
+                        or .event == "workflow_dispatch")
+                       and .conclusion == "success"
                        and .head_branch == $b and .path == $p
                        and .repository.full_name == $r
                        and .head_repository.full_name == $r)
@@ -113,7 +120,7 @@ fetch_one() {
         return 0
     done <<<"$candidates"
 
-    die "$repo: nenhum artefato '$artifact' válido (run de push em $branch, sucesso, não expirado) do workflow $workflow. Rode o CI de $repo de novo."
+    die "$repo: nenhum artefato '$artifact' válido (run de push/schedule/dispatch em $branch, sucesso, não expirado) do workflow $workflow. Rode o CI de $repo de novo (workflow_dispatch na main reconstrói tudo)."
 }
 
 count=0
